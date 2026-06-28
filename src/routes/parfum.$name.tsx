@@ -3,31 +3,31 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Tag, User, Sparkles, Star, Minus, Plus, CheckCircle2, Truck } from "lucide-react";
-import { fetchPerfumes, createOrder, type Perfume, DEFAULT_SIZES } from "@/lib/api";
+import { fetchPerfumes, createOrder, slugify, type Perfume, DEFAULT_SIZES } from "@/lib/api";
 import { openWhatsapp } from "@/lib/whatsapp";
 import { Navbar } from "@/components/site/Navbar";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Footer } from "@/components/site/Footer";
 import { FloatingWhatsapp } from "@/components/site/FloatingWhatsapp";
 
-export const Route = createFileRoute("/parfum/$id")({
+export const Route = createFileRoute("/parfum/$name")({
   component: ProductPage,
   head: ({ params }) => ({
-    meta: [{ title: `${params.id} — Unique Parfum` }],
+    meta: [{ title: `${params.name.replace(/-/g, " ")} — Unique Parfum` }],
   }),
 });
 
 function ProductPage() {
-  const { id } = Route.useParams();
+  const { name } = Route.useParams();
 
   const { data: perfumes = [], isLoading } = useQuery({
     queryKey: ["perfumes"],
     queryFn: fetchPerfumes,
   });
 
-  const perfume = perfumes.find((p) => p.id === id);
+  const perfume = perfumes.find((p) => slugify(p.name) === name);
   const related = perfumes
-    .filter((p) => p.category === perfume?.category && p.id !== id)
+    .filter((p) => p.category === perfume?.category && p.id !== perfume?.id)
     .slice(0, 4);
 
   if (!isLoading && !perfume) throw notFound();
@@ -330,7 +330,7 @@ function RelatedProducts({ perfumes }: { perfumes: Perfume[] }) {
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
         {perfumes.map((p) => (
-          <Link key={p.id} to="/parfum/$id" params={{ id: p.id }} className="group glass gold-border rounded-2xl overflow-hidden hover:scale-[1.02] transition-transform">
+          <Link key={p.id} to="/parfum/$name" params={{ name: slugify(p.name) }} className="group glass gold-border rounded-2xl overflow-hidden hover:scale-[1.02] transition-transform">
             <div className="bg-black p-4 flex items-center justify-center h-40">
               <img
                 src={p.image_url}

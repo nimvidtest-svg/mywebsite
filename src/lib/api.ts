@@ -2,8 +2,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { perfumeImages } from "@/data/perfume-images";
 import { perfumes as localPerfumes } from "@/data/perfumes";
 
-const _slug = (str: string) =>
+export const slugify = (str: string) =>
   str.toLowerCase().normalize("NFD").replace(/\p{Mn}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const _slug = slugify;
 
 export type Category = "FEMMES" | "HOMMES" | "NICHE" | "BEST SELLERS" | "ORIENTAUX";
 export type Gender = "Femme" | "Homme" | "Mixte";

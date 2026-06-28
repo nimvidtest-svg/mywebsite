@@ -14,7 +14,7 @@ import { Route as AdminpannelRouteImport } from './routes/adminpannel'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminpannelIndexRouteImport } from './routes/adminpannel.index'
-import { Route as ParfumIdRouteImport } from './routes/parfum.$id'
+import { Route as ParfumNameRouteImport } from './routes/parfum.$name'
 import { Route as AdminpannelPerfumesRouteImport } from './routes/adminpannel.perfumes'
 import { Route as AdminpannelOrdersRouteImport } from './routes/adminpannel.orders'
 
@@ -43,9 +43,9 @@ const AdminpannelIndexRoute = AdminpannelIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminpannelRoute,
 } as any)
-const ParfumIdRoute = ParfumIdRouteImport.update({
-  id: '/parfum/$id',
-  path: '/parfum/$id',
+const ParfumNameRoute = ParfumNameRouteImport.update({
+  id: '/parfum/$name',
+  path: '/parfum/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminpannelPerfumesRoute = AdminpannelPerfumesRouteImport.update({
@@ -66,7 +66,7 @@ export interface FileRoutesByFullPath {
   '/parfumeur': typeof ParfumeurRoute
   '/adminpannel/orders': typeof AdminpannelOrdersRoute
   '/adminpannel/perfumes': typeof AdminpannelPerfumesRoute
-  '/parfum/$id': typeof ParfumIdRoute
+  '/parfum/$name': typeof ParfumNameRoute
   '/adminpannel/': typeof AdminpannelIndexRoute
 }
 export interface FileRoutesByTo {
@@ -75,7 +75,7 @@ export interface FileRoutesByTo {
   '/parfumeur': typeof ParfumeurRoute
   '/adminpannel/orders': typeof AdminpannelOrdersRoute
   '/adminpannel/perfumes': typeof AdminpannelPerfumesRoute
-  '/parfum/$id': typeof ParfumIdRoute
+  '/parfum/$name': typeof ParfumNameRoute
   '/adminpannel': typeof AdminpannelIndexRoute
 }
 export interface FileRoutesById {
@@ -86,7 +86,7 @@ export interface FileRoutesById {
   '/parfumeur': typeof ParfumeurRoute
   '/adminpannel/orders': typeof AdminpannelOrdersRoute
   '/adminpannel/perfumes': typeof AdminpannelPerfumesRoute
-  '/parfum/$id': typeof ParfumIdRoute
+  '/parfum/$name': typeof ParfumNameRoute
   '/adminpannel/': typeof AdminpannelIndexRoute
 }
 export interface FileRouteTypes {
@@ -98,7 +98,7 @@ export interface FileRouteTypes {
     | '/parfumeur'
     | '/adminpannel/orders'
     | '/adminpannel/perfumes'
-    | '/parfum/$id'
+    | '/parfum/$name'
     | '/adminpannel/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -107,7 +107,7 @@ export interface FileRouteTypes {
     | '/parfumeur'
     | '/adminpannel/orders'
     | '/adminpannel/perfumes'
-    | '/parfum/$id'
+    | '/parfum/$name'
     | '/adminpannel'
   id:
     | '__root__'
@@ -117,7 +117,7 @@ export interface FileRouteTypes {
     | '/parfumeur'
     | '/adminpannel/orders'
     | '/adminpannel/perfumes'
-    | '/parfum/$id'
+    | '/parfum/$name'
     | '/adminpannel/'
   fileRoutesById: FileRoutesById
 }
@@ -126,7 +126,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AdminpannelRoute: typeof AdminpannelRouteWithChildren
   ParfumeurRoute: typeof ParfumeurRoute
-  ParfumIdRoute: typeof ParfumIdRoute
+  ParfumNameRoute: typeof ParfumNameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -166,11 +166,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminpannelIndexRouteImport
       parentRoute: typeof AdminpannelRoute
     }
-    '/parfum/$id': {
-      id: '/parfum/$id'
-      path: '/parfum/$id'
-      fullPath: '/parfum/$id'
-      preLoaderRoute: typeof ParfumIdRouteImport
+    '/parfum/$name': {
+      id: '/parfum/$name'
+      path: '/parfum/$name'
+      fullPath: '/parfum/$name'
+      preLoaderRoute: typeof ParfumNameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/adminpannel/perfumes': {
@@ -211,7 +211,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AdminpannelRoute: AdminpannelRouteWithChildren,
   ParfumeurRoute: ParfumeurRoute,
-  ParfumIdRoute: ParfumIdRoute,
+  ParfumNameRoute: ParfumNameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

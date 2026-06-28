@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Crown, Star, Eye, MessageCircle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { fetchPerfumes, createOrder } from "@/lib/api";
+import { fetchPerfumes, createOrder, slugify } from "@/lib/api";
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -84,7 +84,7 @@ export function BestSellers() {
                   {p.price} DH
                 </div>
 
-                <Link to="/parfum/$id" params={{ id: p.id }} className="relative bg-black h-[220px] md:h-[260px] flex items-center justify-center overflow-hidden">
+                <Link to="/parfum/$name" params={{ name: slugify(p.name) }} className="relative bg-black h-[220px] md:h-[260px] flex items-center justify-center overflow-hidden">
                   <img
                     src={p.image_url}
                     alt={p.name}
@@ -103,8 +103,8 @@ export function BestSellers() {
 
                   <div className="flex flex-col gap-2">
                     <Link
-                      to="/parfum/$id"
-                      params={{ id: p.id }}
+                      to="/parfum/$name"
+                      params={{ name: slugify(p.name) }}
                       className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full border border-primary/40 text-primary text-sm font-medium hover:bg-primary/10 transition"
                     >
                       <Eye className="w-4 h-4" />
