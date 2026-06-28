@@ -5,6 +5,9 @@ import { perfumes as localPerfumes } from "@/data/perfumes";
 export const slugify = (str: string) =>
   str.toLowerCase().normalize("NFD").replace(/\p{Mn}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+export const perfumeSlug = (p: { name: string; id: string }) =>
+  `${slugify(p.name)}-${p.id.slice(0, 4)}`;
+
 const _slug = slugify;
 
 export type Category = "FEMMES" | "HOMMES" | "NICHE" | "BEST SELLERS" | "ORIENTAUX";

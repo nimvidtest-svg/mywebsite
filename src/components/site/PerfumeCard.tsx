@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
-import { slugify, type Perfume } from "@/lib/api";
+import { perfumeSlug, type Perfume } from "@/lib/api";
 
 export function PerfumeCard({ perfume }: { perfume: Perfume }) {
   const out = perfume.stock_status === "out_of_stock";
@@ -35,7 +35,7 @@ export function PerfumeCard({ perfume }: { perfume: Perfume }) {
 
       <Link
         to="/parfum/$name"
-        params={{ name: slugify(perfume.name) }}
+        params={{ name: perfumeSlug(perfume) }}
         className="relative w-full h-[260px] md:h-[320px] bg-black overflow-hidden flex items-center justify-center"
       >
         <img
@@ -48,7 +48,7 @@ export function PerfumeCard({ perfume }: { perfume: Perfume }) {
 
       <div className="p-5 flex flex-col flex-1">
         <p className="text-[10px] tracking-[0.2em] text-primary/80 uppercase mb-1">{perfume.brand} · {perfume.gender}</p>
-        <Link to="/parfum/$name" params={{ name: slugify(perfume.name) }}>
+        <Link to="/parfum/$name" params={{ name: perfumeSlug(perfume) }}>
           <h3 className="font-display text-2xl text-foreground mb-2 hover:text-primary transition-colors">{perfume.name}</h3>
         </Link>
         <p className="text-sm text-muted-foreground flex-1 line-clamp-2">{perfume.description}</p>

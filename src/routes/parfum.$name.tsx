@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Tag, User, Sparkles, Star, Minus, Plus, CheckCircle2, Truck } from "lucide-react";
-import { fetchPerfumes, createOrder, slugify, type Perfume, DEFAULT_SIZES } from "@/lib/api";
+import { fetchPerfumes, createOrder, perfumeSlug, type Perfume, DEFAULT_SIZES } from "@/lib/api";
 import { openWhatsapp } from "@/lib/whatsapp";
 import { Navbar } from "@/components/site/Navbar";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
@@ -25,7 +25,7 @@ function ProductPage() {
     queryFn: fetchPerfumes,
   });
 
-  const perfume = perfumes.find((p) => slugify(p.name) === name);
+  const perfume = perfumes.find((p) => perfumeSlug(p) === name);
   const related = perfumes
     .filter((p) => p.category === perfume?.category && p.id !== perfume?.id)
     .slice(0, 4);
@@ -330,7 +330,7 @@ function RelatedProducts({ perfumes }: { perfumes: Perfume[] }) {
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
         {perfumes.map((p) => (
-          <Link key={p.id} to="/parfum/$name" params={{ name: slugify(p.name) }} className="group glass gold-border rounded-2xl overflow-hidden hover:scale-[1.02] transition-transform">
+          <Link key={p.id} to="/parfum/$name" params={{ name: perfumeSlug(p) }} className="group glass gold-border rounded-2xl overflow-hidden hover:scale-[1.02] transition-transform">
             <div className="bg-black p-4 flex items-center justify-center h-40">
               <img
                 src={p.image_url}
