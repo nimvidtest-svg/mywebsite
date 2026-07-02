@@ -77,4 +77,8 @@ export default {
       return brandedErrorResponse();
     }
   },
+
+  async scheduled(_event: unknown, _env: unknown, _ctx: unknown) {
+    // keep-alive — runs every 5 minutes to prevent cold starts
+  },
 };
