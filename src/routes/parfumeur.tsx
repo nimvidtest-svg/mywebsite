@@ -19,11 +19,11 @@ export const Route = createFileRoute("/parfumeur")({
 });
 
 const HUILES = [
-  { volume: "63ml",  price: 40 },
-  { volume: "125ml", price: 80 },
-  { volume: "250ml", price: 160 },
-  { volume: "500ml", price: 320 },
-  { volume: "1kg",   price: 640 },
+  { volume: "63ml",  price: 45 },
+  { volume: "125ml", price: 90 },
+  { volume: "250ml", price: 180 },
+  { volume: "500ml", price: 350 },
+  { volume: "1kg",   price: 700 },
 ];
 
 const BOUTEILLES = [
