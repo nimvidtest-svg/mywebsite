@@ -125,7 +125,7 @@ function ParfumeurPage() {
               {HUILES.map((h) => (
                 <div key={h.volume} className="flex items-center justify-between px-4 py-3 rounded-xl glass border border-primary/20">
                   <span className="font-medium text-foreground">{h.volume}</span>
-                  <span className="font-display text-xl text-gradient-gold">{h.price} <span className="text-sm text-muted-foreground font-sans">DH</span></span>
+                  <span className="font-display text-xl text-white">{h.price} <span className="text-sm text-muted-foreground font-sans">DH</span></span>
                 </div>
               ))}
             </div>
@@ -160,7 +160,7 @@ function ParfumeurPage() {
               {BOUTEILLES.map((b) => (
                 <div key={b.label} className="flex items-center justify-between px-4 py-3 rounded-xl glass border border-primary/20">
                   <span className="font-medium text-foreground">{b.label}</span>
-                  <span className="font-display text-xl text-gradient-gold">{b.price} <span className="text-sm text-muted-foreground font-sans">DH</span></span>
+                  <span className="font-display text-xl text-white">{b.price} <span className="text-sm text-muted-foreground font-sans">DH</span></span>
                 </div>
               ))}
             </div>
