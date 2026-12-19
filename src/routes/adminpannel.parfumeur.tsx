@@ -2,7 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ArrowDown, ArrowUp, CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
 import {
   fetchParfumeurPrices,
   saveParfumeurPrices,
@@ -60,7 +64,10 @@ function PricesForm({ initial }: { initial: ParfumeurPrices }) {
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const change = (setter: (rows: Row[]) => void) => (rows: Row[]) => {
     setMessage(null);
@@ -72,27 +79,32 @@ function PricesForm({ initial }: { initial: ParfumeurPrices }) {
     if (isInvalid(huiles) || isInvalid(bouteilles)) {
       flushSync(() => {
         setShowErrors(true);
-        setMessage({
-          ok: false,
-          text: huiles.length && bouteilles.length
+        setMessage(
+          huiles.length && bouteilles.length
             ? "Rien n'a été enregistré : complétez les champs en rouge."
             : "Rien n'a été enregistré : chaque liste doit avoir au moins une mesure.",
-        });
+        );
       });
       formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
       return;
     }
     setShowErrors(false);
-    setSaving(true);
     setMessage(null);
+    setSaveError(null);
+    setSaved(false);
+    setDialogOpen(true);
+  };
+
+  const confirmSave = async () => {
+    setSaving(true);
+    setSaveError(null);
     try {
       const value = { huiles: fromRows(huiles), bouteilles: fromRows(bouteilles) };
       await saveParfumeurPrices(value);
       qc.setQueryData(PARFUMEUR_QUERY_KEY, value);
-      setMessage({ ok: true, text: "Prix enregistrés." });
+      setSaved(true);
     } catch (err) {
-      const detail = (err as { message?: string } | null)?.message ?? "erreur inconnue";
-      setMessage({ ok: false, text: `Échec de l'enregistrement : ${detail}` });
+      setSaveError((err as { message?: string } | null)?.message ?? "erreur inconnue");
     } finally {
       setSaving(false);
     }
@@ -107,12 +119,44 @@ function PricesForm({ initial }: { initial: ParfumeurPrices }) {
       <div className="sticky bottom-0 z-30 -mx-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-background/95 backdrop-blur border-t border-primary/15 flex flex-col-reverse gap-2 sm:static sm:mx-0 sm:p-0 sm:bg-transparent sm:border-0 sm:flex-row sm:items-center sm:gap-4">
         <button type="submit" disabled={saving}
           className="w-full sm:w-auto min-h-12 px-8 py-3 rounded-full bg-gradient-gold text-primary-foreground font-medium shadow-gold disabled:opacity-50 flex items-center justify-center gap-2">
-          {saving && <Loader2 className="w-4 h-4 animate-spin" />} Enregistrer
+          Enregistrer
         </button>
         {message && (
-          <p role="status" className={`text-sm text-center sm:text-left ${message.ok ? "text-primary" : "text-destructive"}`}>{message.text}</p>
+          <p role="status" className="text-sm text-center sm:text-left text-destructive">{message}</p>
         )}
       </div>
+
+      <AlertDialog open={dialogOpen} onOpenChange={(open) => { if (!saving) setDialogOpen(open); }}>
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-primary/30 shadow-gold">
+          <AlertDialogHeader>
+            {saved && <CheckCircle2 className="w-10 h-10 text-primary mx-auto sm:mx-0" />}
+            <AlertDialogTitle className="font-display text-xl">
+              {saved ? "Prix enregistrés" : "Enregistrer les modifications ?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {saved
+                ? "La page Devenir Parfumeur est à jour."
+                : "Les nouvelles mesures et les nouveaux prix seront visibles par vos clients."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {saveError && (
+            <p role="alert" className="text-sm text-destructive">Échec de l'enregistrement : {saveError}</p>
+          )}
+          <AlertDialogFooter className="gap-2 sm:gap-0">
+            {!saved && <AlertDialogCancel disabled={saving} className="min-h-11 mt-0 rounded-full">Annuler</AlertDialogCancel>}
+            {/* One button for both steps, so keyboard focus survives the switch to "OK". */}
+            <AlertDialogAction disabled={saving}
+              onClick={(e) => {
+                if (saved) return;
+                e.preventDefault();
+                confirmSave();
+              }}
+              className="min-h-11 rounded-full bg-gradient-gold text-primary-foreground">
+              {saving && <Loader2 className="w-4 h-4 animate-spin" />} {saved ? "OK" : "Confirmer"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
