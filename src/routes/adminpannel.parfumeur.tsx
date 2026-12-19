@@ -6,7 +6,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { ArrowDown, ArrowUp, CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, Loader2, Plus, Trash2 } from "lucide-react";
 import {
   fetchParfumeurPrices,
   saveParfumeurPrices,
@@ -112,7 +112,7 @@ function PricesForm({ initial }: { initial: ParfumeurPrices }) {
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-6">
-      <fieldset disabled={saving} className="grid lg:grid-cols-2 gap-6 items-start">
+      <fieldset disabled={saving} className="min-w-0 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <RowsEditor title="Huile de Parfum" placeholder="Ex : 125ml" rows={huiles} showErrors={showErrors} onChange={change(setHuiles)} />
         <RowsEditor title="Bouteille Vide" placeholder="Ex : Flacon 50ml" rows={bouteilles} showErrors={showErrors} onChange={change(setBouteilles)} />
       </fieldset>
@@ -167,31 +167,25 @@ function RowsEditor({ title, placeholder, rows, showErrors, onChange }: {
   const listRef = useRef<HTMLDivElement>(null);
   const update = (id: number, patch: Partial<Row>) =>
     onChange(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-  const move = (i: number, by: number) => {
-    const next = [...rows];
-    [next[i], next[i + by]] = [next[i + by], next[i]];
-    onChange(next);
-  };
   const add = () => {
     // Render now and focus within the tap itself, otherwise iOS won't open the keyboard.
     flushSync(() => onChange([...rows, { id: nextId++, label: "", price: "" }]));
     listRef.current?.lastElementChild?.querySelector("input")?.focus();
   };
-  const iconBtn = "w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full glass flex items-center justify-center disabled:opacity-30";
   // text-base on phones: iOS zooms the page when a focused input is under 16px.
   const field = "min-h-11 rounded-lg bg-noir border text-base sm:text-sm";
   const border = (error: string | null) => (error ? "border-destructive" : "border-primary/20");
 
   return (
-    <section className="glass gold-border rounded-2xl p-4 md:p-6 space-y-4">
+    <section className="min-w-0 glass gold-border rounded-2xl p-4 md:p-6 space-y-4">
       <h2 className="font-display text-xl">{title}</h2>
       <div ref={listRef} className="space-y-4 sm:space-y-3">
-        {rows.map((r, i) => {
+        {rows.map((r) => {
           const lErr = showErrors ? labelError(r) : null;
           const pErr = showErrors ? priceError(r) : null;
           return (
             <div key={r.id} className="border-b border-primary/10 pb-4 last:border-0 last:pb-0 sm:border-0 sm:pb-0">
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <input aria-label="Mesure" aria-invalid={!!lErr} placeholder={placeholder} value={r.label}
                   autoComplete="off" enterKeyHint="next"
                   onChange={(e) => update(r.id, { label: e.target.value })}
@@ -200,22 +194,18 @@ function RowsEditor({ title, placeholder, rows, showErrors, onChange }: {
                     e.preventDefault();
                     e.currentTarget.parentElement?.querySelector<HTMLInputElement>("input[type=number]")?.focus();
                   }}
-                  className={`${field} ${border(lErr)} scroll-mt-24 scroll-mb-40 flex-1 min-w-0 px-3 py-2 focus:outline-none focus:border-primary`} />
-                <div className={`${field} ${border(pErr)} w-28 shrink-0 flex items-center gap-1 px-3 focus-within:border-primary`}>
+                  className={`${field} ${border(lErr)} scroll-mt-24 scroll-mb-40 flex-1 min-w-0 px-2 sm:px-3 py-2 focus:outline-none focus:border-primary`} />
+                <div className={`${field} ${border(pErr)} w-20 min-[360px]:w-24 sm:w-28 shrink-0 flex items-center gap-1 px-2 sm:px-3 focus-within:border-primary`}>
                   <input type="number" inputMode="decimal" min="0" step="any" aria-label="Prix en DH" aria-invalid={!!pErr}
                     placeholder="Prix" value={r.price} enterKeyHint="done"
                     onChange={(e) => update(r.id, { price: e.target.value })}
                     className="scroll-mt-24 scroll-mb-40 w-full min-w-0 py-2 bg-transparent focus:outline-none" />
                   <span className="text-xs text-muted-foreground">DH</span>
                 </div>
-                <div className="w-full sm:w-auto flex justify-end gap-2 sm:gap-1">
-                  <button type="button" title="Monter" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)}
-                    className={`${iconBtn} hover:text-primary`}><ArrowUp className="w-4 h-4" /></button>
-                  <button type="button" title="Descendre" aria-label="Descendre" disabled={i === rows.length - 1} onClick={() => move(i, 1)}
-                    className={`${iconBtn} hover:text-primary`}><ArrowDown className="w-4 h-4" /></button>
-                  <button type="button" title="Supprimer" aria-label="Supprimer" onClick={() => onChange(rows.filter((x) => x.id !== r.id))}
-                    className={`${iconBtn} hover:text-destructive`}><Trash2 className="w-4 h-4" /></button>
-                </div>
+                <button type="button" title="Supprimer" aria-label="Supprimer" onClick={() => onChange(rows.filter((x) => x.id !== r.id))}
+                  className="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full glass flex items-center justify-center hover:text-destructive">
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
               {(lErr || pErr) && (
                 <p className="text-xs text-destructive mt-1.5">{[lErr, pErr].filter(Boolean).join(" · ")}</p>
