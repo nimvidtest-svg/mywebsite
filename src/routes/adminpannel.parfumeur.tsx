@@ -165,6 +165,9 @@ function RowsEditor({ title, placeholder, rows, showErrors, onChange }: {
   title: string; placeholder: string; rows: Row[]; showErrors: boolean; onChange: (rows: Row[]) => void;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const [removeOpen, setRemoveOpen] = useState(false);
+  // Kept after closing so the popup text doesn't change while it fades out.
+  const [toRemove, setToRemove] = useState<Row | null>(null);
   const update = (id: number, patch: Partial<Row>) =>
     onChange(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const add = () => {
@@ -202,7 +205,7 @@ function RowsEditor({ title, placeholder, rows, showErrors, onChange }: {
                     className="scroll-mt-24 scroll-mb-40 w-full min-w-0 py-2 bg-transparent focus:outline-none" />
                   <span className="text-xs text-muted-foreground">DH</span>
                 </div>
-                <button type="button" title="Supprimer" aria-label="Supprimer" onClick={() => onChange(rows.filter((x) => x.id !== r.id))}
+                <button type="button" title="Supprimer" aria-label="Supprimer" onClick={() => { setToRemove(r); setRemoveOpen(true); }}
                   className="w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full glass flex items-center justify-center hover:text-destructive">
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -221,6 +224,26 @@ function RowsEditor({ title, placeholder, rows, showErrors, onChange }: {
         className="w-full sm:w-auto min-h-11 px-4 py-2 rounded-full glass border border-primary/30 text-primary text-sm flex items-center justify-center gap-2 hover:bg-primary/10 transition">
         <Plus className="w-4 h-4" /> Ajouter une mesure
       </button>
+
+      <AlertDialog open={removeOpen} onOpenChange={setRemoveOpen}>
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-primary/30 shadow-gold">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-xl break-words">
+              {toRemove?.label.trim() ? `Supprimer « ${toRemove.label.trim()} » ?` : "Supprimer cette ligne ?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Cliquez ensuite sur Enregistrer pour appliquer la suppression sur le site.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2 sm:gap-0">
+            <AlertDialogCancel className="min-h-11 mt-0 rounded-full">Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => onChange(rows.filter((x) => x.id !== toRemove?.id))}
+              className="min-h-11 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }
