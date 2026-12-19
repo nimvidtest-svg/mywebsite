@@ -200,15 +200,15 @@ function RowsEditor({ title, placeholder, rows, showErrors, onChange }: {
                     e.preventDefault();
                     e.currentTarget.parentElement?.querySelector<HTMLInputElement>("input[type=number]")?.focus();
                   }}
-                  className={`${field} ${border(lErr)} scroll-mt-24 scroll-mb-40 w-full sm:w-auto sm:flex-1 min-w-0 px-3 py-2 focus:outline-none focus:border-primary`} />
-                <div className={`${field} ${border(pErr)} flex-1 min-w-24 sm:flex-none sm:w-28 flex items-center gap-1 px-3 focus-within:border-primary`}>
+                  className={`${field} ${border(lErr)} scroll-mt-24 scroll-mb-40 flex-1 min-w-0 px-3 py-2 focus:outline-none focus:border-primary`} />
+                <div className={`${field} ${border(pErr)} w-28 shrink-0 flex items-center gap-1 px-3 focus-within:border-primary`}>
                   <input type="number" inputMode="decimal" min="0" step="any" aria-label="Prix en DH" aria-invalid={!!pErr}
                     placeholder="Prix" value={r.price} enterKeyHint="done"
                     onChange={(e) => update(r.id, { price: e.target.value })}
                     className="scroll-mt-24 scroll-mb-40 w-full min-w-0 py-2 bg-transparent focus:outline-none" />
                   <span className="text-xs text-muted-foreground">DH</span>
                 </div>
-                <div className="flex gap-1 ml-auto">
+                <div className="w-full sm:w-auto flex justify-end gap-2 sm:gap-1">
                   <button type="button" title="Monter" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)}
                     className={`${iconBtn} hover:text-primary`}><ArrowUp className="w-4 h-4" /></button>
                   <button type="button" title="Descendre" aria-label="Descendre" disabled={i === rows.length - 1} onClick={() => move(i, 1)}
