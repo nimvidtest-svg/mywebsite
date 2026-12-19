@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, Link, useNavigate, useLocation, redirect } from "@tanstack/react-router";
 import { isLoggedIn, logout } from "@/lib/auth";
-import { LogOut, Package, LayoutDashboard } from "lucide-react";
+import { FlaskConical, LogOut, Package, LayoutDashboard } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/adminpannel")({
@@ -30,6 +30,7 @@ function AdminLayout() {
   const links = [
     { to: "/adminpannel",          label: "Dashboard", icon: LayoutDashboard, exact: true },
     { to: "/adminpannel/perfumes", label: "Parfums",    icon: Package },
+    { to: "/adminpannel/parfumeur", label: "Devenir Parfumeur", icon: FlaskConical },
   ];
 
   return (

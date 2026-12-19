@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Sparkles, FlaskConical, Package, CheckCircle2, Truck, Star } from "lucide-react";
 import { Navbar } from "@/components/site/Navbar";
@@ -6,32 +7,20 @@ import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Footer } from "@/components/site/Footer";
 import { FloatingWhatsapp } from "@/components/site/FloatingWhatsapp";
 import { openWhatsapp } from "@/lib/whatsapp";
+import { DEFAULT_PARFUMEUR_PRICES, fetchParfumeurPrices, PARFUMEUR_QUERY_KEY } from "@/lib/api";
 import collectionImg from "@/assets/collection.png";
 import huileImg from "@/assets/huile-de-parfum.png";
 import bouteilleImg from "@/assets/boutielle-vide.png";
 import offerImg from "@/assets/offer-3parfums.jpeg";
 
 export const Route = createFileRoute("/parfumeur")({
+  // Load prices before rendering so visitors never see outdated ones flash by.
+  loader: () => fetchParfumeurPrices().catch(() => null),
   component: ParfumeurPage,
   head: () => ({
     meta: [{ title: "Devenir Parfumeur — Unique Parfum" }],
   }),
 });
-
-const HUILES = [
-  { volume: "63ml",  price: 45 },
-  { volume: "125ml", price: 90 },
-  { volume: "250ml", price: 180 },
-  { volume: "500ml", price: 350 },
-  { volume: "1kg",   price: 700 },
-];
-
-const BOUTEILLES = [
-  { label: "Flacon 20ml",  price: 4 },
-  { label: "Flacon 30ml",  price: 5 },
-  { label: "Flacon 50ml",  price: 7 },
-  { label: "Flacon 100ml", price: 10 },
-];
 
 const AVANTAGES = [
   { icon: FlaskConical, title: "Huiles de parfum pures", desc: "Concentrées et longue tenue, inspirées des plus grandes maisons." },
@@ -41,6 +30,13 @@ const AVANTAGES = [
 ];
 
 function ParfumeurPage() {
+  const loaded = Route.useLoaderData();
+  const { data: prices = DEFAULT_PARFUMEUR_PRICES } = useQuery({
+    queryKey: PARFUMEUR_QUERY_KEY,
+    queryFn: fetchParfumeurPrices,
+    initialData: loaded ?? undefined,
+  });
+
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <AnnouncementBar />
@@ -122,9 +118,9 @@ function ParfumeurPage() {
               Huiles concentrées inspirées des plus grandes marques mondiales. Parfaites pour créer vos propres flacons ou les revendre.
             </p>
             <div className="space-y-3 mb-8">
-              {HUILES.map((h) => (
-                <div key={h.volume} className="flex items-center justify-between px-4 py-3 rounded-xl glass border border-primary/20">
-                  <span className="font-medium text-foreground">{h.volume}</span>
+              {prices.huiles.map((h, i) => (
+                <div key={i} className="flex items-center justify-between px-4 py-3 rounded-xl glass border border-primary/20">
+                  <span className="font-medium text-foreground">{h.label}</span>
                   <span className="font-display text-xl text-white">{h.price} <span className="text-sm text-muted-foreground font-sans">DH</span></span>
                 </div>
               ))}
@@ -157,8 +153,8 @@ function ParfumeurPage() {
               Flacons vides élégants et de qualité premium. Remplissez-les avec nos huiles et créez votre propre marque.
             </p>
             <div className="space-y-3 mb-8">
-              {BOUTEILLES.map((b) => (
-                <div key={b.label} className="flex items-center justify-between px-4 py-3 rounded-xl glass border border-primary/20">
+              {prices.bouteilles.map((b, i) => (
+                <div key={i} className="flex items-center justify-between px-4 py-3 rounded-xl glass border border-primary/20">
                   <span className="font-medium text-foreground">{b.label}</span>
                   <span className="font-display text-xl text-white">{b.price} <span className="text-sm text-muted-foreground font-sans">DH</span></span>
                 </div>

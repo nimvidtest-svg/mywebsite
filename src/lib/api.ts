@@ -181,6 +181,41 @@ export async function saveSetting(key: string, value: unknown) {
   if (error) throw error;
 }
 
+export interface ParfumeurPrices {
+  huiles: PerfumeSize[];
+  bouteilles: PerfumeSize[];
+}
+
+// Shown until the admin saves a price list, or if the database is unreachable.
+export const DEFAULT_PARFUMEUR_PRICES: ParfumeurPrices = {
+  huiles: [
+    { label: "63ml", price: 45 },
+    { label: "125ml", price: 90 },
+    { label: "250ml", price: 180 },
+    { label: "500ml", price: 350 },
+    { label: "1kg", price: 700 },
+  ],
+  bouteilles: [
+    { label: "Flacon 20ml", price: 4 },
+    { label: "Flacon 30ml", price: 5 },
+    { label: "Flacon 50ml", price: 7 },
+    { label: "Flacon 100ml", price: 10 },
+  ],
+};
+
+const PARFUMEUR_SETTING = "parfumeur_prices";
+export const PARFUMEUR_QUERY_KEY = ["settings", PARFUMEUR_SETTING];
+
+export async function fetchParfumeurPrices(): Promise<ParfumeurPrices> {
+  const saved = await fetchSetting<Partial<ParfumeurPrices>>(PARFUMEUR_SETTING);
+  return {
+    huiles: Array.isArray(saved?.huiles) ? saved.huiles : DEFAULT_PARFUMEUR_PRICES.huiles,
+    bouteilles: Array.isArray(saved?.bouteilles) ? saved.bouteilles : DEFAULT_PARFUMEUR_PRICES.bouteilles,
+  };
+}
+
+export const saveParfumeurPrices = (value: ParfumeurPrices) => saveSetting(PARFUMEUR_SETTING, value);
+
 export async function createOrder(payload: Omit<OrderRow, "id" | "created_at" | "status">) {
   const { error } = await supabase.from("orders").insert(payload as never);
   if (error) throw error;

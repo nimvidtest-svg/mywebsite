@@ -16,6 +16,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminpannelIndexRouteImport } from './routes/adminpannel.index'
 import { Route as ParfumNameRouteImport } from './routes/parfum.$name'
 import { Route as AdminpannelPerfumesRouteImport } from './routes/adminpannel.perfumes'
+import { Route as AdminpannelParfumeurRouteImport } from './routes/adminpannel.parfumeur'
 import { Route as AdminpannelOrdersRouteImport } from './routes/adminpannel.orders'
 
 const ParfumeurRoute = ParfumeurRouteImport.update({
@@ -53,6 +54,11 @@ const AdminpannelPerfumesRoute = AdminpannelPerfumesRouteImport.update({
   path: '/perfumes',
   getParentRoute: () => AdminpannelRoute,
 } as any)
+const AdminpannelParfumeurRoute = AdminpannelParfumeurRouteImport.update({
+  id: '/parfumeur',
+  path: '/parfumeur',
+  getParentRoute: () => AdminpannelRoute,
+} as any)
 const AdminpannelOrdersRoute = AdminpannelOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/adminpannel': typeof AdminpannelRouteWithChildren
   '/parfumeur': typeof ParfumeurRoute
   '/adminpannel/orders': typeof AdminpannelOrdersRoute
+  '/adminpannel/parfumeur': typeof AdminpannelParfumeurRoute
   '/adminpannel/perfumes': typeof AdminpannelPerfumesRoute
   '/parfum/$name': typeof ParfumNameRoute
   '/adminpannel/': typeof AdminpannelIndexRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/parfumeur': typeof ParfumeurRoute
   '/adminpannel/orders': typeof AdminpannelOrdersRoute
+  '/adminpannel/parfumeur': typeof AdminpannelParfumeurRoute
   '/adminpannel/perfumes': typeof AdminpannelPerfumesRoute
   '/parfum/$name': typeof ParfumNameRoute
   '/adminpannel': typeof AdminpannelIndexRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/adminpannel': typeof AdminpannelRouteWithChildren
   '/parfumeur': typeof ParfumeurRoute
   '/adminpannel/orders': typeof AdminpannelOrdersRoute
+  '/adminpannel/parfumeur': typeof AdminpannelParfumeurRoute
   '/adminpannel/perfumes': typeof AdminpannelPerfumesRoute
   '/parfum/$name': typeof ParfumNameRoute
   '/adminpannel/': typeof AdminpannelIndexRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/adminpannel'
     | '/parfumeur'
     | '/adminpannel/orders'
+    | '/adminpannel/parfumeur'
     | '/adminpannel/perfumes'
     | '/parfum/$name'
     | '/adminpannel/'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/parfumeur'
     | '/adminpannel/orders'
+    | '/adminpannel/parfumeur'
     | '/adminpannel/perfumes'
     | '/parfum/$name'
     | '/adminpannel'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/adminpannel'
     | '/parfumeur'
     | '/adminpannel/orders'
+    | '/adminpannel/parfumeur'
     | '/adminpannel/perfumes'
     | '/parfum/$name'
     | '/adminpannel/'
@@ -180,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminpannelPerfumesRouteImport
       parentRoute: typeof AdminpannelRoute
     }
+    '/adminpannel/parfumeur': {
+      id: '/adminpannel/parfumeur'
+      path: '/parfumeur'
+      fullPath: '/adminpannel/parfumeur'
+      preLoaderRoute: typeof AdminpannelParfumeurRouteImport
+      parentRoute: typeof AdminpannelRoute
+    }
     '/adminpannel/orders': {
       id: '/adminpannel/orders'
       path: '/orders'
@@ -192,12 +211,14 @@ declare module '@tanstack/react-router' {
 
 interface AdminpannelRouteChildren {
   AdminpannelOrdersRoute: typeof AdminpannelOrdersRoute
+  AdminpannelParfumeurRoute: typeof AdminpannelParfumeurRoute
   AdminpannelPerfumesRoute: typeof AdminpannelPerfumesRoute
   AdminpannelIndexRoute: typeof AdminpannelIndexRoute
 }
 
 const AdminpannelRouteChildren: AdminpannelRouteChildren = {
   AdminpannelOrdersRoute: AdminpannelOrdersRoute,
+  AdminpannelParfumeurRoute: AdminpannelParfumeurRoute,
   AdminpannelPerfumesRoute: AdminpannelPerfumesRoute,
   AdminpannelIndexRoute: AdminpannelIndexRoute,
 }
