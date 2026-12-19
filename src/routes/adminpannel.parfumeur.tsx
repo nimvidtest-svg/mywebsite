@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 import {
   fetchParfumeurPrices,
@@ -14,6 +15,13 @@ export const Route = createFileRoute("/adminpannel/parfumeur")({ component: Admi
 
 // Prices stay strings while editing so the field can be cleared and retyped.
 type Row = { id: number; label: string; price: string };
+
+const labelError = (r: Row) => (r.label.trim() ? null : "Mesure obligatoire");
+const priceError = (r: Row) => {
+  if (!r.price.trim()) return "Prix obligatoire";
+  return Number(r.price) > 0 ? null : "Prix invalide";
+};
+const isInvalid = (rows: Row[]) => rows.length === 0 || rows.some((r) => labelError(r) || priceError(r));
 
 let nextId = 0;
 const toRows = (items: PerfumeSize[]): Row[] =>
@@ -50,6 +58,8 @@ function PricesForm({ initial }: { initial: ParfumeurPrices }) {
   const [huiles, setHuiles] = useState(() => toRows(initial.huiles));
   const [bouteilles, setBouteilles] = useState(() => toRows(initial.bouteilles));
   const [saving, setSaving] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const change = (setter: (rows: Row[]) => void) => (rows: Row[]) => {
@@ -59,6 +69,20 @@ function PricesForm({ initial }: { initial: ParfumeurPrices }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isInvalid(huiles) || isInvalid(bouteilles)) {
+      flushSync(() => {
+        setShowErrors(true);
+        setMessage({
+          ok: false,
+          text: huiles.length && bouteilles.length
+            ? "Rien n'a été enregistré : complétez les champs en rouge."
+            : "Rien n'a été enregistré : chaque liste doit avoir au moins une mesure.",
+        });
+      });
+      formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+      return;
+    }
+    setShowErrors(false);
     setSaving(true);
     setMessage(null);
     try {
@@ -75,27 +99,28 @@ function PricesForm({ initial }: { initial: ParfumeurPrices }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-6">
+    <form ref={formRef} onSubmit={submit} noValidate className="space-y-6">
       <fieldset disabled={saving} className="grid lg:grid-cols-2 gap-6 items-start">
-        <RowsEditor title="Huile de Parfum" placeholder="Ex : 125ml" rows={huiles} onChange={change(setHuiles)} />
-        <RowsEditor title="Bouteille Vide" placeholder="Ex : Flacon 50ml" rows={bouteilles} onChange={change(setBouteilles)} />
+        <RowsEditor title="Huile de Parfum" placeholder="Ex : 125ml" rows={huiles} showErrors={showErrors} onChange={change(setHuiles)} />
+        <RowsEditor title="Bouteille Vide" placeholder="Ex : Flacon 50ml" rows={bouteilles} showErrors={showErrors} onChange={change(setBouteilles)} />
       </fieldset>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="sticky bottom-0 z-30 -mx-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-background/95 backdrop-blur border-t border-primary/15 flex flex-col-reverse gap-2 sm:static sm:mx-0 sm:p-0 sm:bg-transparent sm:border-0 sm:flex-row sm:items-center sm:gap-4">
         <button type="submit" disabled={saving}
-          className="px-8 py-3 rounded-full bg-gradient-gold text-primary-foreground font-medium shadow-gold disabled:opacity-50 flex items-center gap-2">
+          className="w-full sm:w-auto min-h-12 px-8 py-3 rounded-full bg-gradient-gold text-primary-foreground font-medium shadow-gold disabled:opacity-50 flex items-center justify-center gap-2">
           {saving && <Loader2 className="w-4 h-4 animate-spin" />} Enregistrer
         </button>
         {message && (
-          <p role="status" className={`text-sm ${message.ok ? "text-primary" : "text-destructive"}`}>{message.text}</p>
+          <p role="status" className={`text-sm text-center sm:text-left ${message.ok ? "text-primary" : "text-destructive"}`}>{message.text}</p>
         )}
       </div>
     </form>
   );
 }
 
-function RowsEditor({ title, placeholder, rows, onChange }: {
-  title: string; placeholder: string; rows: Row[]; onChange: (rows: Row[]) => void;
+function RowsEditor({ title, placeholder, rows, showErrors, onChange }: {
+  title: string; placeholder: string; rows: Row[]; showErrors: boolean; onChange: (rows: Row[]) => void;
 }) {
+  const listRef = useRef<HTMLDivElement>(null);
   const update = (id: number, patch: Partial<Row>) =>
     onChange(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const move = (i: number, by: number) => {
@@ -103,35 +128,63 @@ function RowsEditor({ title, placeholder, rows, onChange }: {
     [next[i], next[i + by]] = [next[i + by], next[i]];
     onChange(next);
   };
-  const iconBtn = "w-8 h-8 shrink-0 rounded-full glass flex items-center justify-center disabled:opacity-30";
-  const field = "rounded-lg bg-noir border border-primary/20 text-sm";
+  const add = () => {
+    // Render now and focus within the tap itself, otherwise iOS won't open the keyboard.
+    flushSync(() => onChange([...rows, { id: nextId++, label: "", price: "" }]));
+    listRef.current?.lastElementChild?.querySelector("input")?.focus();
+  };
+  const iconBtn = "w-11 h-11 sm:w-9 sm:h-9 shrink-0 rounded-full glass flex items-center justify-center disabled:opacity-30";
+  // text-base on phones: iOS zooms the page when a focused input is under 16px.
+  const field = "min-h-11 rounded-lg bg-noir border text-base sm:text-sm";
+  const border = (error: string | null) => (error ? "border-destructive" : "border-primary/20");
 
   return (
-    <section className="glass gold-border rounded-2xl p-4 md:p-6 space-y-3">
+    <section className="glass gold-border rounded-2xl p-4 md:p-6 space-y-4">
       <h2 className="font-display text-xl">{title}</h2>
-      {rows.map((r, i) => (
-        <div key={r.id} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-          <input required pattern=".*\S.*" aria-label="Mesure" placeholder={placeholder} value={r.label}
-            onChange={(e) => update(r.id, { label: e.target.value })}
-            className={`${field} w-full sm:w-auto sm:flex-1 min-w-0 px-3 py-2 focus:outline-none focus:border-primary`} />
-          <div className={`${field} w-28 shrink-0 flex items-center gap-1 px-3 py-2 focus-within:border-primary`}>
-            <input required type="number" min="0" step="any" aria-label="Prix en DH" placeholder="Prix" value={r.price}
-              onChange={(e) => update(r.id, { price: e.target.value })}
-              className="w-full bg-transparent focus:outline-none" />
-            <span className="text-xs text-muted-foreground">DH</span>
-          </div>
-          <div className="flex gap-1 ml-auto">
-            <button type="button" title="Monter" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)}
-              className={`${iconBtn} hover:text-primary`}><ArrowUp className="w-3.5 h-3.5" /></button>
-            <button type="button" title="Descendre" aria-label="Descendre" disabled={i === rows.length - 1} onClick={() => move(i, 1)}
-              className={`${iconBtn} hover:text-primary`}><ArrowDown className="w-3.5 h-3.5" /></button>
-            <button type="button" title="Supprimer" aria-label="Supprimer" onClick={() => onChange(rows.filter((x) => x.id !== r.id))}
-              className={`${iconBtn} hover:text-destructive`}><Trash2 className="w-3.5 h-3.5" /></button>
-          </div>
-        </div>
-      ))}
-      <button type="button" onClick={() => onChange([...rows, { id: nextId++, label: "", price: "" }])}
-        className="px-4 py-2 rounded-full glass border border-primary/30 text-primary text-sm flex items-center gap-2 hover:bg-primary/10 transition">
+      <div ref={listRef} className="space-y-4 sm:space-y-3">
+        {rows.map((r, i) => {
+          const lErr = showErrors ? labelError(r) : null;
+          const pErr = showErrors ? priceError(r) : null;
+          return (
+            <div key={r.id} className="border-b border-primary/10 pb-4 last:border-0 last:pb-0 sm:border-0 sm:pb-0">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <input aria-label="Mesure" aria-invalid={!!lErr} placeholder={placeholder} value={r.label}
+                  autoComplete="off" enterKeyHint="next"
+                  onChange={(e) => update(r.id, { label: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Enter") return;
+                    e.preventDefault();
+                    e.currentTarget.parentElement?.querySelector<HTMLInputElement>("input[type=number]")?.focus();
+                  }}
+                  className={`${field} ${border(lErr)} scroll-mt-24 scroll-mb-40 w-full sm:w-auto sm:flex-1 min-w-0 px-3 py-2 focus:outline-none focus:border-primary`} />
+                <div className={`${field} ${border(pErr)} flex-1 min-w-24 sm:flex-none sm:w-28 flex items-center gap-1 px-3 focus-within:border-primary`}>
+                  <input type="number" inputMode="decimal" min="0" step="any" aria-label="Prix en DH" aria-invalid={!!pErr}
+                    placeholder="Prix" value={r.price} enterKeyHint="done"
+                    onChange={(e) => update(r.id, { price: e.target.value })}
+                    className="scroll-mt-24 scroll-mb-40 w-full min-w-0 py-2 bg-transparent focus:outline-none" />
+                  <span className="text-xs text-muted-foreground">DH</span>
+                </div>
+                <div className="flex gap-1 ml-auto">
+                  <button type="button" title="Monter" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)}
+                    className={`${iconBtn} hover:text-primary`}><ArrowUp className="w-4 h-4" /></button>
+                  <button type="button" title="Descendre" aria-label="Descendre" disabled={i === rows.length - 1} onClick={() => move(i, 1)}
+                    className={`${iconBtn} hover:text-primary`}><ArrowDown className="w-4 h-4" /></button>
+                  <button type="button" title="Supprimer" aria-label="Supprimer" onClick={() => onChange(rows.filter((x) => x.id !== r.id))}
+                    className={`${iconBtn} hover:text-destructive`}><Trash2 className="w-4 h-4" /></button>
+                </div>
+              </div>
+              {(lErr || pErr) && (
+                <p className="text-xs text-destructive mt-1.5">{[lErr, pErr].filter(Boolean).join(" · ")}</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {rows.length === 0 && (
+        <p className={`text-sm ${showErrors ? "text-destructive" : "text-muted-foreground"}`}>Ajoutez au moins une mesure.</p>
+      )}
+      <button type="button" onClick={add}
+        className="w-full sm:w-auto min-h-11 px-4 py-2 rounded-full glass border border-primary/30 text-primary text-sm flex items-center justify-center gap-2 hover:bg-primary/10 transition">
         <Plus className="w-4 h-4" /> Ajouter une mesure
       </button>
     </section>
